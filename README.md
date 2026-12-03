@@ -5,35 +5,79 @@ kembang api, balon, konfeti, jempol atas/bawah). Tubuh kamu dipisahkan dari lata
 (*person segmentation*), jadi laser dan kembang api tampil **di belakang badan**,
 sedangkan hujan, hati, dan konfeti tampil di depan.
 
-Efek dipicu dengan **gestur tangan** (lihat tabel di bawah) atau tombol 1–8.
+Efek dipicu dengan **gestur tangan** atau tombol `1`–`8`.
+Dibuat dengan Python, MediaPipe, OpenCV, dan NumPy.
 
-## Instalasi (Windows)
+## Yang dibutuhkan
 
-MediaPipe belum mendukung Python 3.14, jadi pakai Python 3.12:
+- Windows 10/11 (belum diuji di macOS atau Linux)
+- [Python 3.12](https://www.python.org/downloads/). Versi 3.14 belum didukung MediaPipe
+- [Git](https://git-scm.com/downloads)
+- Webcam: webcam bawaan laptop, webcam USB, atau HP lewat aplikasi seperti
+  [Iriun](https://iriun.com) (opsional)
+- Koneksi internet saat instalasi dan saat pertama kali dijalankan
+
+## Mulai cepat
+
+Jalankan di PowerShell, satu per satu.
+
+**1. Ambil kodenya**
+
+```powershell
+git clone https://github.com/darvaaph/trend-reaksi-tiktok.git
+```
+
+```powershell
+cd trend-reaksi-tiktok
+```
+
+**2. Buat virtual environment dan pasang library** (cukup sekali)
 
 ```powershell
 py -3.12 -m venv .venv
+```
+
+```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Model MediaPipe (`selfie_segmenter_landscape.tflite`, dll.) diunduh otomatis ke `models/`
-saat pertama kali dijalankan.
-
-## Menjalankan
+**3. Jalankan**
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
 ```
 
-Daftar kamera dicetak di terminal saat start. Secara default dipilih kamera pertama yang
-bukan "OBS Virtual Camera". Opsi:
+Saat pertama kali dijalankan, model MediaPipe diunduh otomatis ke folder `models/`.
 
-- `--camera iriun` (pilih berdasarkan sebagian nama) atau `--camera 1` (berdasarkan nomor)
-- `--width 1920 --height 1080`, `--no-mirror`, `--no-seg`, `--no-gestures`, `--people 1`
-- `--fps 30`: laju render. Efek tetap mulus di laju ini walaupun kamera (mis. Iriun lewat Wi-Fi)
-  mengirim frame lebih lambat.
-- `--mjpg` untuk webcam USB biasa (lebih cepat). Jangan dipakai untuk kamera virtual seperti
-  Iriun/OBS: gambarnya jadi rusak.
+**4. Coba efeknya**
+
+1. Klik jendela **Reactions** dulu. Tombol keyboard hanya terbaca kalau jendela itu aktif.
+2. Tekan `1`–`8`, atau tahan salah satu [gestur](#gestur) di depan kamera.
+3. Tekan `d` untuk melihat kerangka tangan dan pose yang terbaca.
+4. Tekan `q` untuk keluar.
+
+Pastikan kamera tidak sedang dipakai aplikasi lain (Zoom, Teams, OBS, atau jendela Reactions
+yang lain).
+
+## Memilih kamera dan opsi lain
+
+Daftar kamera dicetak di terminal saat aplikasi mulai. Secara default dipilih kamera pertama
+yang bukan "OBS Virtual Camera". Contoh memilih Iriun:
+
+```powershell
+.\.venv\Scripts\python.exe main.py --camera iriun
+```
+
+| Opsi | Fungsi |
+| --- | --- |
+| `--camera iriun` / `--camera 1` | Pilih kamera berdasarkan sebagian nama atau nomor |
+| `--width 960 --height 540` | Minta resolusi lain (default 1280×720) |
+| `--people 1` | Mode satu orang, pelacakan tangan lebih ringan |
+| `--fps 30` | Laju render. Efek tetap mulus walaupun kamera mengirim frame lebih lambat |
+| `--no-mirror` | Gambar tidak dibalik seperti cermin |
+| `--no-seg` | Mulai dengan segmentasi mati |
+| `--no-gestures` | Hanya tombol keyboard, tanpa pelacakan tangan |
+| `--mjpg` | Untuk webcam USB biasa (lebih cepat). Jangan dipakai di Iriun/OBS: gambar rusak |
 
 ## Gestur
 
@@ -85,6 +129,22 @@ Secara default sampai 4 tangan dilacak, jadi dua orang bisa bergestur bersamaan:
 | `s` | Segmentasi ON/OFF |
 | `r` | Mulai/berhenti merekam ke `recordings/*.mp4` (tanpa HUD) |
 | `q` / `ESC` | Keluar |
+
+## Kalau ada masalah
+
+| Gejala | Penyebab dan solusi |
+| --- | --- |
+| `py -3.12` tidak dikenali | Python 3.12 belum terpasang. Pasang dulu, lalu buka PowerShell baru |
+| `No camera matching ...` | Nama kamera tidak cocok. Lihat daftar kamera yang dicetak di terminal |
+| `Cannot open camera` atau gambar hitam | Kamera dipakai aplikasi lain atau salah pilih. Tutup aplikasi lain, coba `--camera 1`. Untuk Iriun, pastikan HP sudah tersambung |
+| Gambar terulang atau warnanya belang | Jangan pakai `--mjpg` pada kamera virtual |
+| Efek menutupi badan, bukan di belakang | Segmentasi mati. Tekan `s` |
+| Tombol tidak berfungsi | Klik jendela Reactions dulu |
+| Gestur susah terbaca | Tambah cahaya, perlihatkan seluruh tangan, lalu cek nama posenya dengan `d` |
+| Patah-patah | Lihat baris `[perf]` di terminal. Kalau `camera` jauh di bawah 25 fps, sumber kameranya yang lambat (Iriun: coba kabel USB). Kalau `render` yang turun, kurangi efek yang bertumpuk |
+| Error terkait `cv2` | Jangan pasang `opencv-python` bersamaan dengan `opencv-contrib-python`. Hapus folder `.venv`, lalu ulangi langkah 2 |
+
+Rekaman dari tombol `r` tersimpan di `recordings/` tanpa suara.
 
 ## Preview tanpa webcam
 
